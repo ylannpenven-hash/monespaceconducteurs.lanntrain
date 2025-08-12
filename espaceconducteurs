@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Planning Chauffeur de Train</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; background-color: #f4f4f9; }
+        h1 { text-align: center; color: #333; }
+        h2.subtitle { text-align: center; color: #555; margin-top: -10px; font-weight: normal; }
+        .form-section { margin-bottom: 20px; padding: 15px; border: 1px solid #ccc; border-radius: 5px; background-color: #fff; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        label { display: block; margin-top: 10px; color: #555; }
+        select, input, button { padding: 8px; margin-top: 5px; width: 100%; max-width: 300px; border-radius: 4px; border: 1px solid #ccc; }
+        button { background-color: #007BFF; color: white; border: none; cursor: pointer; }
+        button:hover { background-color: #0056b3; }
+        table { border-collapse: collapse; width: 100%; margin-top: 20px; background-color: white; }
+        table, th, td { border: 1px solid #ccc; }
+        th { background-color: #007BFF; color: white; }
+        th, td { padding: 10px; text-align: center; }
+        tr:nth-child(even) { background-color: #f9f9f9; }
+        #edt-section { display: none; }
+    </style>
+</head>
+<body>
+    <h1>Mon Espace Conducteurs SNCF</h1>
+    <h2 class="subtitle">Planning Chauffeur de Train</h2>
+
+    <div class="form-section">
+        <label for="chauffeur">Choisissez votre nom :</label>
+        <select id="chauffeur">
+            <option value="">-- Sélectionner --</option>
+            <option value="penven">PENVEN Y.</option>
+            <option value="trual">TRUAL N.</option>
+            <option value="youtul">YOUTUL S.</option>
+        </select>
+
+        <label for="matricule">Entrez votre matricule :</label>
+        <input type="text" id="matricule" placeholder="Ex : 12345">
+
+        <button onclick="afficherEDT()">Voir mon emploi du temps</button>
+    </div>
+
+    <div id="edt-section">
+        <h2>Emploi du temps de <span id="nom-chauffeur"></span></h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Heure Début</th>
+                    <th>Heure Fin</th>
+                    <th>Trajet</th>
+                    <th>Matériel</th>
+                    <th>État</th>
+                </tr>
+            </thead>
+            <tbody id="edt-body"></tbody>
+        </table>
+    </div>
+
+    <script>
+        const chauffeurs = {
+            penven: { matricule: '7655', nom: 'PENVEN Y.', edt: [
+                { date: 'Mardi 12 Août', debut: '19:01', fin: '21:03', trajet: 'Quimper - > Laval', materiel: 'TGV Duplex 789', etat: '🟩' },
+                { date: 'Mercredi 13 Août', debut: '12:38', fin: '14:36', trajet: 'Le Mans -> Paris Montparnasse', materiel: 'Régio2N 867 093', etat: '🟩' },
+                { date: '2025-08-20', debut: '14:06', fin: '16:00', trajet: 'Brest - > Morlaix', materiel: 'ZGC ( AGC ) ', etat: '🟩' }
+            ]},
+            trual: { matricule: '1200', nom: 'TRUAL N.', edt: [
+                { date: '2025-08-19', debut: '07:00', fin: '15:00', trajet: 'Marseille → Nice', materiel: 'TER Régio2N', etat: 'Prévu' },
+                { date: '2025-08-21', debut: '08:00', fin: '16:00', trajet: 'Nice → Toulon', materiel: 'TER Régiolis', etat: 'Annulé' }
+            ]},
+            youtul: { matricule: '2300', nom: 'YOUTUL S.', edt: [
+                { date: '2025-08-22', debut: '10:00', fin: '18:00', trajet: 'Toulon → Paris', materiel: 'TGV Océane', etat: 'Confirmé' },
+                { date: '2025-08-23', debut: '06:00', fin: '14:00', trajet: 'Paris → Bordeaux', materiel: 'TGV Duplex', etat: 'Prévu' }
+            ]}
+        };
+
+        function afficherEDT() {
+            const chauffeurKey = document.getElementById('chauffeur').value;
+            const matriculeInput = document.getElementById('matricule').value.trim();
+            if (!chauffeurKey) {
+                alert('Veuillez choisir un chauffeur');
+                return;
+            }
+            if (!matriculeInput) {
+                alert('Veuillez entrer votre matricule');
+                return;
+            }
+            if (matriculeInput !== chauffeurs[chauffeurKey].matricule) {
+                alert('Matricule incorrect pour ce chauffeur');
+                return;
+            }
+
+            document.getElementById('nom-chauffeur').textContent = chauffeurs[chauffeurKey].nom;
+            const edtBody = document.getElementById('edt-body');
+            edtBody.innerHTML = '';
+            chauffeurs[chauffeurKey].edt.forEach(e => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `<td>${e.date}</td><td>${e.debut}</td><td>${e.fin}</td><td>${e.trajet}</td><td>${e.materiel}</td><td>${e.etat}</td>`;
+                edtBody.appendChild(tr);
+            });
+            document.getElementById('edt-section').style.display = 'block';
+        }
+    </script>
+</body>
+</html>
